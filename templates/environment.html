@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Данные среды{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Данные среды</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Время</th><th>Источник</th><th>Параметр</th><th>Значение</th><th>Ед.</th><th>Глубина (м)</th></tr>
+        </thead>
+        <tbody>
+            {% for e in env %}
+            <tr>
+                <td>{{ e.env_id }}</td>
+                <td>{{ e.event_time }}</td>
+                <td>{{ e.source_type }}</td>
+                <td>{{ e.parameter_type }}</td>
+                <td>{{ "%.2f"|format(e.parameter_value) }}</td>
+                <td>{{ e.unit }}</td>
+                <td>{{ e.measurement_depth if e.measurement_depth is not none else '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

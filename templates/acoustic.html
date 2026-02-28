@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Акустические данные{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Акустические данные</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Время</th><th>Источник</th><th>Цель</th><th>Сигнал (дБ)</th><th>Пеленг</th><th>Частоты</th><th>Оценка</th><th>Спектрограмма</th></tr>
+        </thead>
+        <tbody>
+            {% for a in acoustic %}
+            <tr style="cursor: pointer;" onclick="location.href='{{ url_for('acoustic_detail', acoustic_id=a.acoustic_id) }}'">
+                <td><a href="{{ url_for('acoustic_detail', acoustic_id=a.acoustic_id) }}" style="color: inherit; text-decoration: none;">{{ a.acoustic_id }}</a></td>
+                <td>{{ a.event_time }}</td>
+                <td>{{ a.source_type }}</td>
+                <td>{{ a.track_number or '—' }}</td>
+                <td>{{ "%.1f"|format(a.signal_strength) }}</td>
+                <td>{{ "%.1f"|format(a.bearing) }}°</td>
+                <td>{{ a.frequency_range }}</td>
+                <td>{{ a.estimated_source }}</td>
+                <td><a href="{{ url_for('acoustic_detail', acoustic_id=a.acoustic_id) }}">Показать</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

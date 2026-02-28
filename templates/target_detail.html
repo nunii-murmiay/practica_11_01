@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Цель {{ target.track_number }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Цель {{ target.track_number }}</h2>
+    <table style="max-width: 500px;">
+        <tr><th style="width: 160px;">Трек</th><td>{{ target.track_number }}</td></tr>
+        <tr><th>Классификация</th><td>{{ target.classification }}</td></tr>
+        <tr><th>Координаты</th><td>{{ "%.3f"|format(target.lat) }}, {{ "%.3f"|format(target.lng) }}</td></tr>
+        <tr><th>Достоверность</th><td>{{ "%.0f"|format(target.confidence * 100) }}%</td></tr>
+        <tr><th>Статус</th>
+            <td>{% if target.status == 'НА_СОПРОВОЖДЕНИИ' %}<span class="badge badge-success">{{ target.status }}</span>
+                {% elif target.status == 'ПОТЕРЯН' %}<span class="badge badge-danger">{{ target.status }}</span>
+                {% else %}<span class="badge badge-warning">{{ target.status }}</span>{% endif %}</td></tr>
+    </table>
+</div>
+<div class="card">
+    <h2>События по цели</h2>
+    <table>
+        <thead><tr><th>ID</th><th>Время</th><th>Тип</th><th>Источник</th><th>Оператор</th><th></th></tr></thead>
+        <tbody>
+            {% for e in events %}
+            <tr>
+                <td>{{ e.event_id }}</td>
+                <td>{{ e.event_time }}</td>
+                <td><span class="badge badge-info">{{ e.event_type }}</span></td>
+                <td>{{ e.source_type or '—' }}</td>
+                <td>{{ e.operator_name or '—' }}</td>
+                <td><a href="{{ url_for('event_detail', event_id=e.event_id) }}">Подробнее</a></td>
+            </tr>
+            {% endfor %}
+            {% if not events %}<tr><td colspan="6" style="color: var(--text-muted);">Нет событий</td></tr>{% endif %}
+        </tbody>
+    </table>
+</div>
+{% if acoustic %}
+<div class="card">
+    <h2>Акустические данные</h2>
+    <table>
+        <thead><tr><th>Время</th><th>Сигнал (дБ)</th><th>Пеленг</th><th>Частоты</th><th>Источник</th></tr></thead>
+        <tbody>
+            {% for a in acoustic %}
+            <tr>
+                <td>{{ a.event_time }}</td>
+                <td>{{ "%.1f"|format(a.signal_strength) }}</td>
+                <td>{{ "%.1f"|format(a.bearing) }}°</td>
+                <td>{{ a.frequency_range }}</td>
+                <td>{{ a.estimated_source }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+<a href="{{ url_for('targets') }}" class="btn btn-ghost">← К списку целей</a>
+{% endblock %}

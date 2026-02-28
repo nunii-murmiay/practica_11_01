@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Профиль пользователя</h2>
+    <table style="max-width: 500px;">
+        <tr><th style="width: 160px;">ФИО</th><td>{{ operator.full_name }}</td></tr>
+        <tr><th>Табельный номер</th><td>{{ operator.personal_number }}</td></tr>
+        <tr><th>Роль</th><td><span class="badge badge-info">{{ operator.role_name }}</span></td></tr>
+        <tr><th>Уровень допуска</th><td>{{ operator.security_level }}</td></tr>
+        <tr><th>Сертификация до</th><td>{{ operator.certification_expiry or '—' }}</td></tr>
+        <tr><th>Последний вход</th><td>{{ operator.last_login or '—' }}</td></tr>
+        <tr><th>Последнее действие</th><td>{{ operator.last_action or '—' }}</td></tr>
+    </table>
+</div>
+<div class="card">
+    <h2>Описание роли</h2>
+    <p style="color: var(--text-muted);">{{ operator.role_description or 'Нет описания' }}</p>
+</div>
+<div class="card">
+    <h2>Права доступа</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        {% for p in permissions %}
+        <span class="badge badge-success">{{ p }}</span>
+        {% endfor %}
+        {% if not permissions %}
+        <span style="color: var(--text-muted);">Нет дополнительных прав</span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

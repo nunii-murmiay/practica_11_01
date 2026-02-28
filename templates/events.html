@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}События{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>События</h2>
+    <form method="get" style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;">
+        <input type="text" name="q" value="{{ q }}" placeholder="Поиск по треку, типу, источнику, оператору..." style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--text); min-width: 240px;">
+        <select name="type" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--text);">
+            <option value="">Все типы</option>
+            <option value="АКУСТИЧЕСКОЕ_ОБНАРУЖЕНИЕ" {% if type_filter == 'АКУСТИЧЕСКОЕ_ОБНАРУЖЕНИЕ' %}selected{% endif %}>Акустическое обнаружение</option>
+            <option value="РАДИОПЕРЕХВАТ" {% if type_filter == 'РАДИОПЕРЕХВАТ' %}selected{% endif %}>Радиоперехват</option>
+            <option value="ИЗМЕРЕНИЕ_СРЕДЫ" {% if type_filter == 'ИЗМЕРЕНИЕ_СРЕДЫ' %}selected{% endif %}>Измерение среды</option>
+            <option value="ТЕПЛОВИЗИОННОЕ_ОБНАРУЖЕНИЕ" {% if type_filter == 'ТЕПЛОВИЗИОННОЕ_ОБНАРУЖЕНИЕ' %}selected{% endif %}>Тепловизионное</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Найти</button>
+        {% if q or type_filter %}<a href="{{ url_for('events') }}" class="btn btn-ghost">Сбросить</a>{% endif %}
+    </form>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Время</th><th>Тип</th><th>Источник</th><th>Цель</th><th>Оператор</th></tr>
+        </thead>
+        <tbody>
+            {% for e in events %}
+            <tr style="cursor: pointer;" onclick="location.href='{{ url_for('event_detail', event_id=e.event_id) }}'">
+                <td><a href="{{ url_for('event_detail', event_id=e.event_id) }}" style="color: inherit; text-decoration: none;">{{ e.event_id }}</a></td>
+                <td>{{ e.event_time }}</td>
+                <td><span class="badge badge-info">{{ e.event_type }}</span></td>
+                <td>{{ e.source_type or '—' }}</td>
+                <td>{{ e.track_number or '—' }} {% if e.classification %}({{ e.classification }}){% endif %}</td>
+                <td>{{ e.operator_name or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

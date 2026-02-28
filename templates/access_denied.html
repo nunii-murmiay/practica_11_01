@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Доступ запрещён</h2>
+    <p style="color: var(--text-muted);">У вашей роли ({{ session.role_name }}) нет прав на просмотр этого раздела.</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="margin-top: 16px;">На главную</a>
+</div>
+{% endblock %}

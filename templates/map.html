@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Карта{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map { height: 500px; border-radius: 8px; }
+    .map-legend { display: flex; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+    .map-legend span { font-size: 0.9rem; }
+    .map-legend .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .map-legend .dot-source { background: #58a6ff; }
+    .map-legend .dot-target { background: #f85149; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="card" style="max-width: none;">
+    <h2>Карта акватории</h2>
+    <div class="map-legend">
+        <span><span class="dot dot-source"></span>Источники (буи, корабли, подлодки)</span>
+        <span><span class="dot dot-target"></span>Цели</span>
+    </div>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">Акватория — источники и цели только в морях и океанах</p>
+    <div id="map"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const sources = {{ sources|safe }};
+    const targets = {{ targets|safe }};
+    const map = L.map('map').setView([44.1, 35.5], 8);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    const blueIcon = L.divIcon({ className: 'marker-source', html: '<div style="width:14px;height:14px;background:#58a6ff;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>', iconSize: [18, 18] });
+    const redIcon = L.divIcon({ className: 'marker-target', html: '<div style="width:14px;height:14px;background:#f85149;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>', iconSize: [18, 18] });
+    sources.forEach(s => {
+        L.marker([s.lat, s.lng], { icon: blueIcon }).addTo(map).bindPopup(`<b>${s.type}</b> #${s.id}<br>Статус: ${s.status}`);
+    });
+    targets.forEach(t => {
+        L.marker([t.lat, t.lng], { icon: redIcon }).addTo(map).bindPopup(`<b>${t.track}</b><br>${t.class}<br>Достоверность: ${Math.round(t.confidence*100)}%<br>Статус: ${t.status}`);
+    });
+</script>
+{% endblock %}

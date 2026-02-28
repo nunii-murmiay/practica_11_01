@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Акустика #{{ acoustic.acoustic_id }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Акустические данные #{{ acoustic.acoustic_id }}</h2>
+    <table style="max-width: 500px;">
+        <tr><th style="width: 180px;">Сила сигнала</th><td>{{ "%.1f"|format(acoustic.signal_strength) }} дБ</td></tr>
+        <tr><th>Пеленг</th><td>{{ "%.1f"|format(acoustic.bearing) }}°</td></tr>
+        <tr><th>Диапазон частот</th><td>{{ acoustic.frequency_range }}</td></tr>
+        <tr><th>Оценка источника</th><td>{{ acoustic.estimated_source }}</td></tr>
+        <tr><th>Время события</th><td>{{ acoustic.event_time }}</td></tr>
+        <tr><th>Источник</th><td>{{ acoustic.source_type }}</td></tr>
+        <tr><th>Цель</th><td>{{ acoustic.track_number or '—' }}</td></tr>
+    </table>
+</div>
+<div class="card">
+    <h2>Спектрограмма</h2>
+    <p style="color: var(--text-muted); margin-bottom: 16px;">Частотный спектр по основным частотам</p>
+    <div id="spectrogram-container" style="height: 200px; display: flex; align-items: flex-end; gap: 4px; padding: 16px 0;">
+        <canvas id="spectrogram" width="600" height="180"></canvas>
+    </div>
+    <div style="margin-top: 12px; font-size: 0.85rem; color: var(--text-muted);">
+        {% if spectrogram.get('основные_частоты') %}
+        Основные частоты: {{ spectrogram.основные_частоты|join(', ') }} Гц
+        {% if spectrogram.get('гармоники_обнаружены') %} · Гармоники обнаружены{% endif %}
+        {% if spectrogram.get('форма_спектра') %} · {{ spectrogram.форма_спектра }}{% endif %}
+        {% if spectrogram.get('отношение_сигнал_шум') %} · ОСШ: {{ spectrogram.отношение_сигнал_шум }}{% endif %}
+        {% else %}
+        Нет данных спектрограммы
+        {% endif %}
+    </div>
+</div>
+<a href="{{ url_for('acoustic') }}" class="btn btn-ghost">← К списку акустики</a>
+
+<script>
+(function(){
+    const freq = {{ spectrogram.get('основные_частоты', [])|tojson }};
+    if (freq.length === 0) return;
+    const canvas = document.getElementById('spectrogram');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const maxF = Math.max(...freq) || 1;
+    const barW = Math.min(40, (w - 40) / freq.length - 4);
+    const gap = 4;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#58a6ff';
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#8b949e';
+    freq.forEach((f, i) => {
+        const barH = (f / maxF) * (h - 30);
+        const x = 20 + i * (barW + gap);
+        ctx.fillStyle = accent;
+        ctx.fillRect(x, h - 25 - barH, barW, barH);
+        ctx.fillStyle = muted;
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(Math.round(f), x + barW/2, h - 5);
+    });
+})();
+</script>
+{% endblock %}

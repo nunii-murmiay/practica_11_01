@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мониторинг{% endblock %} | Комета</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root, [data-theme="dark"] {
+            --bg-dark: #0d1117;
+            --bg-card: #161b22;
+            --accent: #58a6ff;
+            --accent-dim: #388bfd66;
+            --text: #c9d1d9;
+            --text-muted: #8b949e;
+            --border: #30363d;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+        }
+        [data-theme="light"] {
+            --bg-dark: #f6f8fa;
+            --bg-card: #ffffff;
+            --accent: #0969da;
+            --accent-dim: #0969da33;
+            --text: #1f2328;
+            --text-muted: #656d76;
+            --border: #d0d7de;
+            --success: #1a7f37;
+            --warning: #9a6700;
+            --danger: #cf222e;
+        }
+        [data-theme="light"] tr:hover td { background: rgba(9,105,218,0.06); }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-dark); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        .header {
+            background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 12px 24px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .header h1 { font-size: 1.25rem; font-weight: 600; color: var(--accent); }
+        .header .user { font-size: 0.9rem; color: var(--text-muted); }
+        .header .user span { color: var(--text); }
+        .nav {
+            display: flex; gap: 4px; flex-wrap: wrap; padding: 16px 24px; background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav a {
+            padding: 8px 14px; border-radius: 6px; text-decoration: none; color: var(--text);
+            font-size: 0.9rem; transition: background 0.2s;
+        }
+        .nav a:hover { background: var(--accent-dim); }
+        .nav a.active { background: var(--accent); color: var(--bg-dark); }
+        .main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+            padding: 20px; margin-bottom: 20px;
+        }
+        .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: var(--accent); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-weight: 500; }
+        tr:hover td { background: rgba(88,166,255,0.05); }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+        .badge-success { background: var(--success)33; color: var(--success); }
+        .badge-warning { background: var(--warning)33; color: var(--warning); }
+        .badge-danger { background: var(--danger)33; color: var(--danger); }
+        .badge-info { background: var(--accent-dim); color: var(--accent); }
+        .btn {
+            display: inline-block; padding: 8px 16px; border-radius: 6px; text-decoration: none;
+            font-size: 0.9rem; cursor: pointer; border: none; transition: opacity 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: var(--bg-dark); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; color: var(--text-muted); }
+        .btn-ghost:hover { color: var(--text); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .stat-card .num { font-size: 1.5rem; font-weight: 600; color: var(--accent); }
+        .stat-card .label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        .theme-toggle {
+            padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: transparent;
+            color: var(--text); cursor: pointer; font-size: 0.85rem; transition: background 0.2s;
+        }
+        .theme-toggle:hover { background: var(--accent-dim); }
+        .footer {
+            margin-top: auto; background: var(--bg-card); border-top: 1px solid var(--border);
+            padding: 20px 24px; color: var(--text-muted); font-size: 0.85rem;
+        }
+        .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .footer a { color: var(--accent); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="header">
+        <h1>🚢 Комета — Мониторинг акваторий</h1>
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌓 Тема</button>
+            {% if session.get('operator_name') %}
+            <div class="user">
+                <a href="{{ url_for('profile') }}" style="color: var(--text); text-decoration: none;">{{ session.operator_name }}</a>
+                ({{ session.role_name }}) · <a href="{{ url_for('logout') }}" class="btn btn-ghost" style="padding:0">Выход</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+    {% if session.get('operator_id') %}
+    <nav class="nav">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Главная</a>
+        <a href="{{ url_for('map_page') }}" class="{{ 'active' if request.endpoint == 'map_page' else '' }}">Карта</a>
+        <a href="{{ url_for('targets') }}" class="{{ 'active' if request.endpoint in ('targets', 'target_detail') else '' }}">Цели</a>
+        <a href="{{ url_for('events') }}" class="{{ 'active' if request.endpoint in ('events', 'event_detail') else '' }}">События</a>
+        <a href="{{ url_for('sources') }}" class="{{ 'active' if request.endpoint == 'sources' else '' }}">Источники</a>
+        <a href="{{ url_for('acoustic') }}" class="{{ 'active' if request.endpoint == 'acoustic' else '' }}">Акустика</a>
+        <a href="{{ url_for('environment') }}" class="{{ 'active' if request.endpoint == 'environment' else '' }}">Среда</a>
+        <a href="{{ url_for('operators') }}" class="{{ 'active' if request.endpoint == 'operators' else '' }}">Операторы</a>
+        <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' else '' }}">Профиль</a>
+    </nav>
+    {% endif %}
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>© 2026 АО «Корпорация Комета». Система мониторинга акваторий.</span>
+            <span>
+                {% if session.get('operator_id') %}<a href="{{ url_for('profile') }}">Профиль</a> · {% endif %}
+                <a href="{{ url_for('dashboard') if session.get('operator_id') else url_for('login') }}">Главная</a>
+            </span>
+        </div>
+    </footer>
+    <script>
+        (function() {
+            const html = document.documentElement;
+            const saved = localStorage.getItem('cometa-theme') || 'dark';
+            html.setAttribute('data-theme', saved);
+            document.getElementById('themeToggle').addEventListener('click', function() {
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', next);
+                localStorage.setItem('cometa-theme', next);
+                this.textContent = next === 'dark' ? '🌓 Тема' : '🌙 Тема';
+            });
+            if (saved === 'light') document.getElementById('themeToggle').textContent = '🌙 Тема';
+        })();
+    </script>
+</body>
+</html>
